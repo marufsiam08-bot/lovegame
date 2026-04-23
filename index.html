@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LoveGame</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body{
+        height:100vh;
+        overflow:hidden;
+        background: linear-gradient(135deg,#ff4d6d,#ff99ac,#ffd6e0);
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
+
+    .card{
+        width:90%;
+        max-width:500px;
+        padding:25px;
+        border-radius:20px;
+        background: rgba(255,255,255,0.15);
+        backdrop-filter: blur(15px);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        color:white;
+        text-align:center;
+        position:relative;
+    }
+
+    h1{ font-size:24px; }
+
+    .typing{
+        min-height:60px;
+        font-size:18px;
+        margin:15px 0;
+    }
+
+    input{
+        width:100%;
+        padding:12px;
+        border:none;
+        border-radius:12px;
+        margin-top:10px;
+        outline:none;
+        font-size:16px;
+    }
+
+    button{
+        margin-top:10px;
+        padding:10px 15px;
+        border:none;
+        border-radius:12px;
+        background:#ff2e63;
+        color:white;
+        cursor:pointer;
+        font-weight:bold;
+    }
+
+    .options{
+        display:flex;
+        justify-content:space-around;
+        margin-top:10px;
+    }
+
+    .option-btn{
+        flex:1;
+        margin:5px;
+        background:rgba(255,255,255,0.2);
+        color:white;
+        border:none;
+        padding:8px;
+        border-radius:10px;
+    }
+
+    .heart{
+        position:absolute;
+        font-size:20px;
+        animation: fall 3s linear forwards;
+    }
+
+    @keyframes fall{
+        0%{transform:translateY(-10vh);}
+        100%{transform:translateY(110vh); opacity:0;}
+    }
+
+    .final{
+        font-size:18px;
+        line-height:1.6;
+        margin-top:10px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>BOLOO BOLOOOOO</h1>
+    <div class="typing" id="question"></div>
+
+    <input type="text" id="answer" placeholder="Write your answer..."/>
+
+    <div class="options" id="options"></div>
+
+    <button onclick="submitAnswer()">Submit 💖</button>
+
+    <div class="final" id="final"></div>
+</div>
+
+<script>
+let index = 0;
+
+const questions = [
+    {q:"Do you love Maruf?", type:"mcq", options:["Yes 💖","yes 😶"]},
+    {q:"What is the distance between us?", type:"input"},
+    {q:"What do you feel about our distance?", type:"input"},
+    {q:"When did our journey started?", type:"mcq", options:["bhuila gesi ❤️","I forgot 😅"]},
+    {q:"What do you like about me the most?", type:"input"},
+    {q:"Do I hurt you a lot?", type:"mcq", options:["Never 💖","Never 😔"]},
+    {q:"Write something about me (optional)", type:"input"}
+];
+
+function typeText(text, el){
+    el.innerHTML="";
+    let i=0;
+    let t=setInterval(()=>{
+        el.innerHTML += text[i];
+        i++;
+        if(i>=text.length) clearInterval(t);
+    },40);
+}
+
+function loadQ(){
+    let q = questions[index];
+    typeText(q.q, document.getElementById("question"));
+
+    document.getElementById("options").innerHTML="";
+    document.getElementById("answer").value="";
+
+    if(q.type==="mcq"){
+        document.getElementById("answer").style.display="none";
+
+        q.options.forEach(opt=>{
+            let b=document.createElement("button");
+            b.className="option-btn";
+            b.innerText=opt;
+
+            b.onclick=()=>{
+                document.getElementById("answer").value = opt;
+            };
+
+            document.getElementById("options").appendChild(b);
+        });
+
+    } else {
+        document.getElementById("answer").style.display="block";
+    }
+}
+
+function submitAnswer(){
+    let ans = document.getElementById("answer").value.toLowerCase();
+
+    // 💖 Positive trigger
+    if(ans.includes("love") || ans.includes("yes") || ans.includes("forever") || ans.includes("never")){
+        triggerHearts(["💖","💋","😍"]);
+    }
+
+    // 😡 Negative trigger
+    if(ans.includes("no") || ans.includes("sometimes") || ans.includes("forgot")){
+        triggerHearts(["😡","😤","💔"]);
+    }
+
+    index++;
+
+    if(index < questions.length){
+        loadQ();
+    } else {
+        showFinal();
+    }
+}
+
+function triggerHearts(arr){
+    for(let i=0;i<12;i++){
+        let h=document.createElement("div");
+        h.className="heart";
+        h.innerText = arr[Math.floor(Math.random()*arr.length)];
+        h.style.left = Math.random()*100+"vw";
+        h.style.top = "-10vh";
+        document.body.appendChild(h);
+
+        setTimeout(()=>h.remove(),3000);
+    }
+}
+
+function showFinal(){
+    document.getElementById("question").innerHTML="";
+    document.getElementById("answer").style.display="none";
+    document.getElementById("options").style.display="none";
+
+    document.getElementById("final").innerHTML=`
+         I love you more than words can show.<br><br>
+        📅 Since 31.12.24<br><br>
+        “I saw that you were perfect, and so I loved you. Then I saw that you were not perfect and I loved you even more.”<br><br>
+
+    `;
+
+    setInterval(()=>triggerHearts(["💖","💋","😍"]),800);
+}
+
+loadQ();
+</script>
+
+</body>
+</html>
